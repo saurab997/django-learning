@@ -1,0 +1,491 @@
+================================================================
+        DJANGO PROJECT SETUP GUIDE
+        Python Django Workshop — Day 4 Notes
+        Instructor: Nischal Lamichhane
+================================================================
+
+
+----------------------------------------------------------------
+1. ENVIRONMENT SETUP
+----------------------------------------------------------------
+
+Step 1 — Navigate to your project folder
+    cd guesserproject
+
+Step 2 — Create a virtual environment
+    A virtual environment keeps project dependencies isolated
+    from the global Python installation.
+
+    py -m venv .venv
+
+Step 3 — Activate the virtual environment
+    .venv\Scripts\Activate.ps1
+
+    Note: On Mac/Linux use: source .venv/bin/activate
+
+Step 4 — Install Django
+    pip install django
+
+Step 5 — Save dependencies
+    Creates a requirements.txt file so others can replicate
+    your exact environment.
+
+    pip freeze > requirements.txt
+
+Step 6 — Verify Django installation
+    django-admin --version
+
+
+----------------------------------------------------------------
+2. CREATING THE DJANGO PROJECT
+----------------------------------------------------------------
+
+Step 1 — Start a new Django project
+    django-admin startproject project .
+
+    Note: The dot (.) at the end is important.
+    Without it → creates an extra nested subfolder (messy)
+    With it    → files created directly in current folder (clean)
+
+Step 2 — Create a Django app
+    A project can contain multiple apps. Each app handles
+    one specific feature area (e.g. home, users, blog).
+
+    python manage.py startapp home
+
+Step 3 — Register the app in settings.py
+    After creating an app, add it to INSTALLED_APPS:
+
+    # settings.py
+    INSTALLED_APPS = [
+        ...
+        'home',   # your app name here
+    ]
+
+
+----------------------------------------------------------------
+3. RUNNING THE PROJECT
+----------------------------------------------------------------
+
+Apply initial migrations
+    Django uses migrations to create database tables
+    based on your models.
+
+    py manage.py migrate
+
+Start the development server
+    py manage.py runserver
+
+Access your project in the browser
+    http://127.0.0.1:8000/
+
+
+----------------------------------------------------------------
+4. ADMIN PANEL SETUP
+----------------------------------------------------------------
+
+Create a superuser
+    The superuser account gives access to Django's built-in
+    admin interface.
+
+    py manage.py createsuperuser
+
+    # Fill in the prompted credentials when asked:
+    # Username: your_username
+    # Password: your_password
+
+Access the admin panel
+    http://127.0.0.1:8000/admin/
+
+Customize the admin panel title
+    In your app's admin.py, add the following:
+
+    # admin.py
+    admin.site.site_header = "Guesser Admin"
+    admin.site.site_title  = "Guesser Admin Portal"
+    admin.site.index_title = "Welcome to Guesser Portal"
+
+
+----------------------------------------------------------------
+5. TEMPLATES CONFIGURATION
+----------------------------------------------------------------
+
+Set the template directory in settings.py
+    Tell Django where to find your HTML files:
+
+    # settings.py
+    TEMPLATES = [
+        {
+            ...
+            'DIRS': [BASE_DIR / 'templates'],
+            ...
+        }
+    ]
+
+    Note: Create a 'templates' folder in your project root
+    and place all your HTML files inside it.
+
+
+----------------------------------------------------------------
+6. VIEWS, URLs, AND TEMPLATES — THE CORE FLOW
+----------------------------------------------------------------
+
+How a request works in Django:
+    1. Browser sends a request to a URL
+    2. urls.py matches the URL to a view function
+    3. The view function runs and returns a response
+    4. The response (HTML page) is sent back to the browser
+
+Step 1 — Write a view function in views.py
+
+    # home/views.py
+    from django.http import HttpResponse
+    from django.shortcuts import render
+
+    # Option A: Simple text response
+    def index(request):
+        return HttpResponse("Hello, World!")
+
+    # Option B: Render an HTML template
+    def index(request):
+        return render(request, 'index.html')
+
+Step 2 — Connect the view to a URL in urls.py
+
+    # project/urls.py
+    from home.views import index
+
+    urlpatterns = [
+        path('admin/', admin.site.urls),
+        path('', index),          # homepage
+        path('about/', about),    # another page
+    ]
+
+Step 3 — Create the HTML template
+
+    Create index.html inside your templates folder:
+
+    <!-- templates/index.html -->
+    <!DOCTYPE html>
+    <html>
+      <body>
+        <h1>Welcome to Guesser!</h1>
+      </body>
+    </html>
+
+
+----------------------------------------------------------------
+7. MODELS AND ADMIN CRUD
+----------------------------------------------------------------
+
+Creating a model in models.py
+    A Django model is a Python class that maps directly
+    to a database table. The class name becomes the table name.
+
+    # home/models.py
+    from django.db import models
+
+    class Student(models.Model):
+        name  = models.CharField(max_length=100)
+        age   = models.IntegerField()
+        grade = models.CharField(max_length=10)
+
+        def __str__(self):
+            return self.name
+
+Register the model in admin.py
+    Registering a model allows full CRUD operations
+    directly from the admin panel.
+
+    # home/admin.py
+    from django.contrib import admin
+    from .models import Student
+
+    admin.site.register(Student)
+
+Apply migrations after creating a model
+    py manage.py makemigrations
+    py manage.py migrate
+
+    Note: Always run makemigrations after changing a model,
+    then migrate to apply changes to the database.
+
+
+----------------------------------------------------------------
+8. QUICK REFERENCE
+----------------------------------------------------------------
+
+Key Commands:
+    py manage.py runserver          # start development server
+    py manage.py migrate            # apply migrations
+    py manage.py makemigrations     # create new migration files
+    py manage.py createsuperuser    # create admin user
+    py manage.py startapp appname   # create a new app
+
+MVT Pattern (Model - View - Template):
+    Model    → defines database structure       (models.py)
+    View     → handles logic, returns response  (views.py)
+    Template → the HTML shown to the user       (templates/)
+    URLs     → connects requests to views       (urls.py)
+
+Django Project File Structure:
+    guesserproject/
+    ├── project/
+    │   ├── settings.py    # all project settings
+    │   ├── urls.py        # main URL configuration
+    │   └── wsgi.py
+    ├── home/              # your app
+    │   ├── models.py      # database models
+    │   ├── views.py       # view functions
+    │   ├── admin.py       # admin registration
+    │   └── urls.py        # app-level URLs (optional)
+    ├── templates/         # HTML files
+    ├── .venv/             # virtual environment
+    └── manage.py          # Django management tool
+
+================================================================
+                    END OF DAY 4 NOTES
+================================================================
+
+
+================================================================
+        DJANGO MODELS, ORM & DATABASE
+        Python Django Workshop — Day 5 Notes
+        Instructor: Nischal Lamichhane
+================================================================
+
+
+----------------------------------------------------------------
+1. WHAT IS A MODEL?
+----------------------------------------------------------------
+
+A Django model is a Python class that represents a database
+table. Each attribute of the class becomes a column in the
+table. Django automatically handles the SQL behind the scenes.
+
+    Rule: Class name = Table name in the database
+
+
+----------------------------------------------------------------
+2. COMMON FIELD TYPES
+----------------------------------------------------------------
+
+    CharField       → short text (requires max_length)
+    IntegerField    → whole numbers
+    EmailField      → validated email address
+    DateField       → date values (YYYY-MM-DD)
+    BooleanField    → True or False
+    ForeignKey      → relationship to another model (table)
+
+    For fields that allow empty/null values in the database:
+        null=True   → allows NULL in the database
+        blank=True  → allows empty input in forms
+
+
+----------------------------------------------------------------
+3. CHOICES FIELD
+----------------------------------------------------------------
+
+Used to restrict a field to a predefined set of options.
+Defined as a list of tuples — (stored_value, display_label).
+
+Example: Gender choices stored as "M", "F", or "O" in the
+database but displayed as Male, Female, or Other in the UI.
+
+
+----------------------------------------------------------------
+4. FOREIGN KEY & RELATIONSHIPS
+----------------------------------------------------------------
+
+ForeignKey creates a many-to-one relationship between two
+models. For example, many Students can belong to one School.
+
+    on_delete=models.CASCADE → if the parent record (School)
+    is deleted, all related child records (Students) are
+    automatically deleted as well. This is called the
+    "domino effect" — deleting one triggers deletion of all
+    related records.
+
+
+----------------------------------------------------------------
+5. THE __str__ METHOD IN MODELS
+----------------------------------------------------------------
+
+Defining __str__ on a model controls how an object is
+displayed in the admin panel and in the shell. Without it,
+Django shows generic labels like "Student object (1)".
+
+With __str__ returning name + phone, the admin panel and
+shell display the actual student name and phone number
+instead — making it much easier to identify records.
+
+
+----------------------------------------------------------------
+6. COMPUTED PROPERTIES ON MODELS (@property)
+----------------------------------------------------------------
+
+You can add @property methods to a model just like regular
+Python classes. These are not stored in the database — they
+are calculated on the fly when accessed.
+
+Example: An age property that calculates the student's
+current age from their date of birth. It subtracts the
+birth year from today's year and adjusts if the birthday
+hasn't occurred yet this year.
+
+This is a direct application of the @property decorator
+learned in advanced OOP — Django models are just Python
+classes under the hood.
+
+
+----------------------------------------------------------------
+7. MIGRATIONS
+----------------------------------------------------------------
+
+After creating or modifying a model, you must run migrations
+to apply those changes to the actual database.
+
+    Step 1 — Generate the migration file:
+        py manage.py makemigrations
+
+    Step 2 — Apply it to the database:
+        py manage.py migrate
+
+    Rule: Any time you add, remove, or change a field in
+    models.py, always run both commands in order.
+
+
+----------------------------------------------------------------
+8. ADMIN PANEL — REGISTERING AND CUSTOMIZING MODELS
+----------------------------------------------------------------
+
+Registering a model in admin.py exposes it in the admin
+panel where you can perform full CRUD operations visually.
+
+Customization options learned today:
+
+    list_display    → columns shown in the list view
+                      e.g. showing name, roll, course, age
+                      instead of just the __str__ value
+
+    list_filter     → adds a sidebar filter panel
+                      e.g. filter students by gender or course
+
+    search_fields   → adds a search bar at the top
+                      e.g. search students by name or email
+
+These are defined inside a ModelAdmin class which is
+registered alongside the model in admin.py.
+
+
+----------------------------------------------------------------
+9. DJANGO ORM — QUERYING THE DATABASE
+----------------------------------------------------------------
+
+Django's ORM (Object Relational Mapper) lets you interact
+with the database using Python instead of writing raw SQL.
+
+Queries are performed using the objects manager on a model.
+
+Common operations practiced today:
+
+    Fetch all records:
+        ModelName.objects.all()
+        Returns a QuerySet of all rows in the table.
+
+    Fetch the first record:
+        ModelName.objects.first()
+        Returns the first object in the table.
+
+    Create a new record:
+        ModelName.objects.create(field=value, ...)
+        Inserts a new row directly into the database.
+
+For ForeignKey fields, you pass the actual related object
+(not just the ID). For example, when creating a Student,
+you first fetch the School object and pass it directly
+as the institution value.
+
+
+----------------------------------------------------------------
+10. DJANGO SHELL
+----------------------------------------------------------------
+
+The Django shell is an interactive Python console that has
+full access to your project's models and database.
+
+    Launch it with:
+        py manage.py shell
+
+Best practice learned today:
+    Write your ORM code in a separate .py file first,
+    test and review it, then copy-paste it into the shell
+    to execute. This avoids typos and makes it easier to
+    reuse or modify queries.
+
+
+----------------------------------------------------------------
+11. KEY CONCEPTS SUMMARY
+----------------------------------------------------------------
+
+    Model         → Python class = database table
+    Field         → class attribute = table column
+    Migration     → syncs your Python models with the DB
+    ORM           → query the database using Python
+    Shell         → interactive console to run ORM queries
+    ForeignKey    → links two models (many-to-one)
+    CASCADE       → deleting parent deletes all children
+    @property     → computed field, not stored in DB
+    list_display  → controls admin list view columns
+    list_filter   → adds filter sidebar in admin
+    search_fields → adds search bar in admin
+
+----------------------------------------------------------------
+12. HOW OOP CONNECTS TO DJANGO MODELS
+----------------------------------------------------------------
+
+Everything learned in advanced OOP directly applies here:
+
+    @property decorator   → used for computed fields like age
+    __str__ method        → controls object representation
+    Class inheritance     → all models inherit from models.Model
+    Encapsulation         → model manages its own data and logic
+    Class variables       → CHOICES lists defined at class level
+
+Django models are not magic — they are just well-designed
+Python classes using the exact OOP concepts you already know.
+
+----------------------------------------------------------------
+13. PROJECT STARTED — STUDENT MANAGEMENT SYSTEM
+----------------------------------------------------------------
+
+Initialized a Student Management System project today.
+Current progress:
+    - Project and app structure set up
+    - Models defined for the system
+    - Migrations applied
+    - Models registered in admin panel
+
+Remaining work (Day 6):
+    - Complete full CRUD via views and templates
+    - Build the frontend interface
+    - Connect forms to models
+    - Learn Django security practices
+
+----------------------------------------------------------------
+COMING UP IN DAY 6
+----------------------------------------------------------------
+
+    - Completing the Student Management System project
+    - Templates, Forms and CRUD via views (not just admin)
+    - Making Django applications secure:
+          CSRF protection
+          Form validation
+          User authentication basics
+          Django security best practices
+
+================================================================
+                    END OF DAY 5 NOTES
+================================================================
+
+
